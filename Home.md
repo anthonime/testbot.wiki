@@ -45,7 +45,7 @@ e.g: we define a 'loggedIn' state in which some elements of the header bar are v
 
 e.g: we define a 'loggedAs(user)' state that extends the 'loggedIn' state, based on the business object 'user':
  
-    loggedAs = state(loggedIn) { user -> 
+    loggedAs = state(loggedIn) { User user -> 
        headerBar.username = "${user.firstName} ${user.lastName}" 
     }
 
@@ -70,9 +70,65 @@ Having defining elements together with states, the bot, starting from a URL, aut
 
 You can define model & entites as regular java/groovy classes, enums and with examples of those:
 `java  
-    public class User {
+    class User {
+        firstName
+        lastName
     }
 `
+You can then define examples (instances) of your classes, in a gherkin style: 
+FIXME: how to use Gherkin to create examples ?
+
+    users = examples(User.class){
+         User("Larry",  "Byrk"),
+         User("Andrew",  "Thom"),
+    }
+
+Knowing examples of entities, states & elements, the bot can provide to you the current state, in terms of business objects, of a given URL: 
+FIXME: exemple
+
+## Transitions 
+
+Now, a crucial part: how to express the way the bot (or the user) can change the state of the application ?
+You may want to define how to enter the loggedIn state like this: 
+
+    logIn = transition(notLoggedIn, loggedAs) { user -> 
+          in loginForm {
+               email << user.email
+               password << user.password
+               submit() //alias for submit.click()
+          }
+    }
+
+This could be rephrased by:
+- there is a possible use case, when the user is notLoggedIn (i.e the loginForm is visible, as per the state notLoggedIn)
+- to enter the user email & password in the corresponding fields & to click on the submit button
+- which should lead to a loggedAs state, i.e presence of the user name & photo in the header bar
+
+And here is another one:
+
+    logOut = transition(loggedIn, notLoggedIn) {
+          in headerBar {
+               signout()
+          }
+    }
+    
+
+This could be rephrased by:
+- there is a possible use case, when the user is loggedIn
+- to click in the signout button in the headerBar
+- which should lead to a notLoggedIn state, i.e presence of the loginForm and absence of user name & photo
+
+Having defined  together with example users, the bot will automatically apply the transition to all users,
+and verify the states are correct, for each users. 
+
+
+## Reporting        
+
+You will have this auto generated scenarios with those reports: 
+Given 
+
+## Business rules
+
 
 * verification of the states
 * elements (graphical)

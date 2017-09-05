@@ -33,14 +33,46 @@ e.g: we define a header bar that contains 3 buttons, it does not means all the b
 
 ## States
 
-Kwowing the state definitions, the bot can decide a state is true or false, by introspecting the UI.
-e.g:
-`  
-    loggedin = state(header_bar, footer_bar, navigation_bar)
-`
+a set of elements in the UI, that have a business meaning. States may be tied to business objects.
+e.g: we define a 'loggedIn' state in which some elements of the header bar are visible or not
+
+    loggedIn= state() {
+       unvisible(loginForm)
+       unvisible(headerBar.signin, headerBar.signup)
+       visible(headerBar.signout, headerBar.username, headerBar.img)
+    }
+
+
+e.g: we define a 'loggedAs(user)' state that extends the 'loggedIn' state, based on the business object 'user':
  
+    loggedAs = state(loggedIn) { user -> 
+       headerBar.username = "${user.firstName} ${user.lastName}" 
+    }
 
 
+e.g: we show here a more concise example to define a state based on the presence and visibility of elements
+ 
+    notloggedin = state() {
+       loginForm,
+       headerBar(){
+           signin, signup, -signout, -username, -userphoto
+       }
+    }
+
+
+
+
+Having defining elements together with states, the bot, starting from a URL, automatically infer the activated states by introspecting the UI:
+* e.g : if the loginForm is displayed && if the headerBar shows only the signin & signup buttons, then the state `notloggedin` is active.
+* e.g : if the loginForm is not visible, && if the headerBar shows the signout buttons, with the username and userphoto, then the state `loggedin` is active. If the state loggedin is active, and if the username text contains "Larry Byrk", then the state loggedAs(user) is active with a user object instanciated with the firstName="Larry" and lastName="Byrk"
+
+## Business objects
+
+You can define model & entites as regular java/groovy classes, enums and with examples of those:
+`java  
+    public class User {
+    }
+`
 
 * verification of the states
 * elements (graphical)

@@ -59,8 +59,12 @@ e.g: we show here a more concise example to define a state based on the presence
        }
     }
 
+DIRECT vs TRANSITIONAL 
+- some states can be reach directly by URL : (ex: wikipedia pages, etc...)
+- some other needs some fine set of actions to reach the state (ex: logged in GMail)
 
-
+ROOT STATE / IMPLCIT 
+the root state is implicitely defined as a DIRECT state pointing to the application root environment URL
 
 Having defining elements together with states, the bot, starting from a URL, automatically infer the activated states by introspecting the UI:
 * e.g : if the loginForm is displayed && if the headerBar shows only the signin & signup buttons, then the state `notloggedin` is active.

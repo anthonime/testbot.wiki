@@ -77,11 +77,56 @@ You can define model & entites as regular java/groovy classes, enums and with ex
 `
 You can then define examples (instances) of your classes, in a gherkin style: 
 FIXME: how to use Gherkin to create examples ?
+`java  
 
     users = examples(User.class){
          User("Larry",  "Byrk"),
          User("Andrew",  "Thom"),
     }
+`
+
+Or may define the complete sets of all possible instances (like an enum):
+`java  
+   users = enumeration(User.class) {
+         ...
+   }
+`
+
+Partial VS Complete: 
+the bot inspect the current UI state, and extract business objects from elements. The extracted objects may be partially defined because the UI shows only a subset of the information of the entity. The bot is able to retrieve the complete definition of the object, if the partial object match one of the examples that he knows. 
+Note: a userdefined object cannot be partial!
+
+Examples vs enumerations (some vs all): 
+the complete list of examples can be defined (enumeration) or only some of them (examples)
+
+
+Collections of objects: 
+- inferred from ui (defined by the system)
+- defined by dev (some vs all) userdefined
+
+Definition of objects:
+- the definition of an object is a collection of property names
+- each property has a type which can be:
+-- string (default)
+-- boolean 
+-- number
+-- an object reference
+-- a map (mostly equivalent to object refence)
+-- a list (of all other properties)
+
+
+The process of the bot extracting business objects from the UI is called "data gathering". It suppose elements/states to be correctly defined to populate & recognize objects.
+The process of the bot trying to identify extracted objects with a well known entity is "data identification".
+"gathering" => a set of partial objects G
+for each g in G, g => identification => I(g)
+if(Ig = 0) => new entity (only valid if collection of examples), if enumeration => FAULT (the UI shows an unknown object => dev action: define it, or solve the bug)
+if(Ig = 1) => well known entity found: if Ig complete, done! if Ig partial, => merge (g & Ig(1));
+if(Ig > 1) => ambiguous => FAULT ? (we need to better describe which info can be extracted from UI to gather objects)
+ 
+
+
+
+ 
 
 Knowing examples of entities, states & elements, the bot can provide to you the current state, in terms of business objects, of a given URL: 
 FIXME: exemple
